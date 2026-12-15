@@ -22,9 +22,9 @@ function resolveSdkRoot() {
   return null;
 }
 
-test('grammar.json configures Go target_versions without binding_apis', () => {
+test('grammar.json configures Go target_versions and binding_apis', () => {
   assert.deepEqual(grammar.target_versions, {min: '1.18', max: '1.26'});
-  assert.equal('binding_apis' in grammar, false);
+  assert.deepEqual(grammar.binding_apis, ['lekalo-go.queries/v1']);
 });
 
 test('runtime advertises and evaluates target.version for Go versions', t => {
@@ -57,6 +57,7 @@ test('runtime advertises and evaluates target.version for Go versions', t => {
 
   const description = call('describe', {});
   assert.deepEqual(Object.keys(description).sort(), [
+    'binding_apis',
     'capabilities',
     'id',
     'operations',
@@ -65,6 +66,7 @@ test('runtime advertises and evaluates target.version for Go versions', t => {
   ]);
   assert.equal(description.id, 'lekalo-go');
   assert.deepEqual(description.operations, ['check', 'target.version']);
+  assert.deepEqual(description.binding_apis, ['lekalo-go.queries/v1']);
 
   for (const version of ['1.18', '1.21', '1.22', '1.23', '1.24', '1.26', '1.26.9']) {
     assert.deepEqual(call('target.version', {version}), {version, supported: true}, version);
