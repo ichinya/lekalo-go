@@ -38,7 +38,7 @@ jobs:
   expression-parity:
     runs-on: ubuntu-latest
     steps:
-      - uses: ichinya/lekalo-adapter-sdk/.github/actions/stage-host-tests@ebe6ce17bd948d52850fb1a600e07a1ddbee7062
+      - uses: ichinya/lekalo-adapter-sdk/.github/actions/stage-host-tests@1d9cfe4439407fa7298c3739ecd8e5c20294e5d9
         with:
           host: aad157638c0575e1dcea0da0bd13dffe0f1835d2
       - uses: dtolnay/rust-toolchain@stable
@@ -49,4 +49,4 @@ jobs:
       - run: node scripts/external-tool.mjs --provision
       - run: node scripts/external-tool.mjs --build-services
       - run: cargo test --locked -p lekalo-cli --test package_adoption
-      - uses: ichinya/lekalo-adapter-sdk/.github/actions/expression-conformance@1053547d61d6d2a0ae2310a035ab9ab8d672930d
+      - uses: ichinya/lekalo-adapter-sdk/.github/actions/expression-conformance@1d9cfe4439407fa7298c3739ecd8e5c20294e5d9
