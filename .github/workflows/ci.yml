@@ -49,4 +49,32 @@ jobs:
       - run: node scripts/external-tool.mjs --provision
       - run: node scripts/external-tool.mjs --build-services
       - run: cargo test --locked -p lekalo-cli --test package_adoption
+      - name: Lock README service configurations against the host
+        run: node .ci/candidate/test/readme-config.mjs
+      - uses: ichinya/lekalo-adapter-sdk/.github/actions/expression-conformance@1d9cfe4439407fa7298c3739ecd8e5c20294e5d9
+
+  contracts-forward:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ichinya/lekalo-adapter-sdk/.github/actions/package-contract@727243fd12b0eb52409ddb41d8bbbfa143098191
+        with:
+          host: aa36ac2a29ac4307f4190bed9f74dc66ed9a7e3e
+
+  expression-parity-forward:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ichinya/lekalo-adapter-sdk/.github/actions/stage-host-tests@1d9cfe4439407fa7298c3739ecd8e5c20294e5d9
+        with:
+          host: aa36ac2a29ac4307f4190bed9f74dc66ed9a7e3e
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ci-expression-parity-forward
+          cache-on-failure: false
+      - run: node scripts/external-tool.mjs --provision
+      - run: node scripts/external-tool.mjs --build-services
+      - run: cargo test --locked -p lekalo-cli --test package_adoption
+      - name: Lock README service configurations against the host
+        run: node .ci/candidate/test/readme-config.mjs
       - uses: ichinya/lekalo-adapter-sdk/.github/actions/expression-conformance@1d9cfe4439407fa7298c3739ecd8e5c20294e5d9

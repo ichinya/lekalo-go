@@ -27,10 +27,30 @@ cargo test --locked --manifest-path crates/discovery/Cargo.toml
 cargo install --locked --path crates/discovery --root /your/tools
 ```
 
-Добавьте `/your/tools/bin` в PATH, укажите `services.discovery/go: {command: [lekalo-go-discovery]}` в `lekalo.yaml` и выполните `lekalo runtime lock`. Операции: `describe`, `discovery.describe`, `discovery.inspect`; входные файлы передаются как данные, процесс не читает проект. [Контракт сервиса](https://github.com/ichinya/lekalo/blob/feat/external-services-241/docs/external-services.md). Сборка сервиса использует `debug=0`, `incremental=false`.
+Добавьте `/your/tools/bin` в PATH, укажите сервис в `lekalo.yaml` (строгий блочный YAML или полный JSON; inline flow-синтаксис не поддерживается):
+
+```yaml
+schema: lekalo/runtime-config/v1
+services:
+  discovery/go:
+    command:
+      - lekalo-go-discovery
+```
+
+Выполните `lekalo runtime lock`. Операции: `describe`, `discovery.describe`, `discovery.inspect`; входные файлы передаются как данные, процесс не читает проект. [Контракт сервиса](https://github.com/ichinya/lekalo/blob/main/docs/external-services.md). Сборка сервиса использует `debug=0`, `incremental=false`.
 
 ## Portable runtime
 
 Select `gh/ichinya/lekalo-go` as a component runtime and run `lekalo runtime lock`. Node runs the pinned WebAssembly grammar. The `source.declarations/v1` result lists syntactic declarations with path, kind and name. Rule-specific `source.matches/v1` bindings under `lekalo-go.queries/v1` map each check ID to a Tree-sitter query. Syntax errors produce incomplete evidence. Grammar from tree-sitter-go 0.25.0 (see `runtime/LICENSE.grammar`).
 
-Install the expression generator with `cargo install --locked --path crates/expressions`. Select `services.expressions/go.command: [lekalo-expressions-go]` in the project configuration, lock it, then run `lekalo expressions render FILE --target go`.
+Install the expression generator with `cargo install --locked --path crates/expressions`. With the installed executable on PATH, select the service in `lekalo.yaml` (merge the service entry into an existing configuration if there is one):
+
+```yaml
+schema: lekalo/runtime-config/v1
+services:
+  expressions/go:
+    command:
+      - lekalo-expressions-go
+```
+
+Run `lekalo runtime lock`, then `lekalo expressions render FILE --target go`.
