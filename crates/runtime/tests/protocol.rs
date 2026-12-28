@@ -30,8 +30,12 @@ fn request(operation: &str, input: Value) -> Value {
 }
 
 #[test]
-fn advertises_the_same_syntax_capabilities_as_the_portable_runtime() {
+fn advertises_the_package_syntax_capabilities() {
     let info = request("describe", json!({}));
+    let package: Value =
+        serde_json::from_str(include_str!("../../../lekalo.package.json")).unwrap();
+    assert_eq!(info["version"], package["version"]);
+    assert_eq!(package["command"], json!([env!("CARGO_PKG_NAME")]));
     let mut keys: Vec<&str> = info
         .as_object()
         .unwrap()
@@ -145,4 +149,15 @@ fn captures_from_selected_go_files_and_reports_incomplete_evidence() {
         run("package api\ntype Response struct {}\n", "(not_a_go_node)"),
         partial
     );
+}
+
+#[test]
+fn grammar_uses_the_supported_go_range_and_query_binding() {
+    let grammar: Value =
+        serde_json::from_str(include_str!("../../../runtime/grammar.json")).unwrap();
+    assert_eq!(
+        grammar["target_versions"],
+        json!({"min":"1.18","max":"1.26"})
+    );
+    assert_eq!(grammar["binding_apis"], json!(["lekalo-go.queries/v1"]));
 }

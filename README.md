@@ -59,8 +59,10 @@ components:
 Укажите каталог своего пакета правил. Выполните `lekalo runtime lock`,
 затем `lekalo runtime check`.
 
-## Portable runtime
+## Git package
 
-Select `gh/ichinya/lekalo-go` as a component runtime and run `lekalo runtime lock`. Node runs the pinned WebAssembly grammar. The `source.declarations/v1` result lists syntactic declarations with path, kind and name. Rule-specific `source.matches/v1` bindings under `lekalo-go.queries/v1` map each check ID to a Tree-sitter query. Syntax errors produce incomplete evidence. Grammar from tree-sitter-go 0.25.0 (see `runtime/LICENSE.grammar`).
+The Git source `gh/ichinya/lekalo-go` also selects `lekalo-go-check` from PATH. Install it as above before running `lekalo runtime lock`. Existing locks retain the old commit until you update them.
+
+The `source.declarations/v1` result lists syntactic declarations with path, kind and name. Rule-specific `source.matches/v1` bindings under `lekalo-go.queries/v1` map each check ID to a Tree-sitter query. Syntax errors produce incomplete evidence. Grammar from tree-sitter-go 0.25.0 (see `runtime/LICENSE.grammar`).
 
 Install the expression generator with `cargo install --locked --path crates/expressions`. Select `services.expressions/go.command: [lekalo-expressions-go]` in the project configuration, lock it, then run `lekalo expressions render FILE --target go`.
