@@ -1,0 +1,26 @@
+[package]
+name = "lekalo-go-check"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.89.0"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ichinya/lekalo-go"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+lekalo-syntax-runtime = { git = "https://github.com/ichinya/lekalo-adapter-sdk", rev = "01beed2222dfbb33d846a18c5b2bafb0686507cb" }
+tree-sitter-go = "=0.25.0"
+
+[dev-dependencies]
+serde_json = "1.0"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

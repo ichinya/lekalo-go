@@ -29,6 +29,36 @@ cargo install --locked --path crates/discovery --root /your/tools
 
 Добавьте `/your/tools/bin` в PATH, укажите `services.discovery/go: {command: [lekalo-go-discovery]}` в `lekalo.yaml` и выполните `lekalo runtime lock`. Операции: `describe`, `discovery.describe`, `discovery.inspect`; входные файлы передаются как данные, процесс не читает проект. [Контракт сервиса](https://github.com/ichinya/lekalo/blob/feat/external-services-241/docs/external-services.md). Сборка сервиса использует `debug=0`, `incremental=false`.
 
+## Нативная проверка контрактов
+
+`lekalo-go-check` получает исходники и правила по протоколу
+`lekalo/runtime/v1`. Он использует грамматику Tree-sitter Go 0.25.0 и общий
+[модуль SDK](https://github.com/ichinya/lekalo-adapter-sdk/tree/main/sdk/syntax-runtime).
+Поддерживает `describe`, `target.version` и `check`, включая факты
+`source.declarations/v1` и запросы `lekalo-go.queries/v1` для `source.matches/v1`.
+
+```sh
+cargo test --locked --manifest-path crates/runtime/Cargo.toml
+cargo install --locked --path crates/runtime
+```
+
+Добавьте бинарник в PATH и укажите команду в `lekalo.yaml`.
+
+```yaml
+schema: lekalo/runtime-config/v1
+components:
+  app:
+    path: app
+    runtime:
+      command:
+        - lekalo-go-check
+    rules:
+      - path:rules
+```
+
+Укажите каталог своего пакета правил. Выполните `lekalo runtime lock`,
+затем `lekalo runtime check`.
+
 ## Portable runtime
 
 Select `gh/ichinya/lekalo-go` as a component runtime and run `lekalo runtime lock`. Node runs the pinned WebAssembly grammar. The `source.declarations/v1` result lists syntactic declarations with path, kind and name. Rule-specific `source.matches/v1` bindings under `lekalo-go.queries/v1` map each check ID to a Tree-sitter query. Syntax errors produce incomplete evidence. Grammar from tree-sitter-go 0.25.0 (see `runtime/LICENSE.grammar`).
