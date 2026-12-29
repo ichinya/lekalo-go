@@ -11,22 +11,6 @@ env:
   CARGO_PROFILE_DEV_DEBUG: "0"
   CARGO_PROFILE_TEST_DEBUG: "0"
 jobs:
-  discovery:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.89.0
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            crates/discovery -> crates/discovery/target
-            crates/expressions -> crates/expressions/target
-          shared-key: ci-discovery
-          cache-on-failure: false
-      - run: cargo test --locked --manifest-path crates/discovery/Cargo.toml
-      - run: cargo test --locked --manifest-path crates/expressions/Cargo.toml
   native-runtime:
     strategy:
       fail-fast: false
@@ -35,21 +19,29 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/setup-go@v7
         with:
-          toolchain: 1.89.0
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: crates/runtime -> crates/runtime/target
-          shared-key: ci-native-runtime
-          cache-on-failure: false
-      - run: cargo test --locked --manifest-path crates/runtime/Cargo.toml
+          go-version: '1.25.x'
+          cache: false
+      - run: go mod verify
+      - run: go test -mod=readonly -count=1 ./...
+      - run: go vet -mod=readonly ./...
+      - name: Build Go services without cgo
+        env:
+          CGO_ENABLED: '0'
+        run: go build -mod=readonly -trimpath ./cmd/lekalo-go-discovery ./cmd/lekalo-expressions-go
+      - name: Compile the example and generated clients
+        shell: bash
+        run: |
+          go -C host-tests/tests/fixtures/adopt/go-module build -mod=readonly ./...
+          go -C tests/fixtures/client-sdk/vue-consumer/generated build -mod=readonly ./...
+          go -C tests/fixtures/php-laravel/routes/ui/generated build -mod=readonly ./...
       - name: Build the standalone executable
-        run: cargo build --locked --release --manifest-path crates/runtime/Cargo.toml
+        run: go build -mod=readonly -trimpath ./cmd/lekalo-go-check
       - uses: actions/upload-artifact@v7
         with:
           name: lekalo-go-check-${{ runner.os }}-${{ runner.arch }}
-          path: crates/runtime/target/release/lekalo-go-check${{ runner.os == 'Windows' && '.exe' || '' }}
+          path: lekalo-go-check${{ runner.os == 'Windows' && '.exe' || '' }}
           if-no-files-found: error
           retention-days: 7
   contracts:
@@ -62,9 +54,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.25.x'
+          cache: false
       - name: Install the package executable
-        run: cargo install --locked --path crates/runtime
+        run: go install -mod=readonly ./cmd/lekalo-go-check
       - uses: ichinya/lekalo-adapter-sdk/.github/actions/package-contract@7763f4e57da0ecb553bc9226d34394155cfff5bb
         with:
           host: ${{ matrix.host }}
@@ -74,7 +69,7 @@ jobs:
     steps:
       - uses: ichinya/lekalo-adapter-sdk/.github/actions/stage-host-tests@daf457f27067db6de2c42ddac751154949c8a592
         with:
-          host: 3eb85351e5784a8bc0ddca4c2af23da282173618
+          host: 6055b8692f5f9fc9fe25e0582d8eb70ec24a0687
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
