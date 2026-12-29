@@ -32,6 +32,23 @@ func TestExpressions(t *testing.T) {
 	}
 }
 
+func TestIntegerLiterals(t *testing.T) {
+	for _, op := range []string{"Int", "PlainInt"} {
+		for _, raw := range []string{"0", "-1", "-9223372036854775808", "9223372036854775807"} {
+			var out strings.Builder
+			if err := emit(&out, wire.Object{op: json.Number(raw)}); err != nil || out.String() != raw {
+				t.Errorf("%s %s emitted %q (%v)", op, raw, out.String(), err)
+			}
+		}
+		for _, raw := range []string{"-0", "0.0", "1e0", "-9223372036854775809", "9223372036854775808"} {
+			var out strings.Builder
+			if err := emit(&out, wire.Object{op: json.Number(raw)}); err == nil {
+				t.Errorf("%s accepted %s", op, raw)
+			}
+		}
+	}
+}
+
 func TestProjection(t *testing.T) {
 	param := wire.Object{"scope": "input", "field": "tag", "ty": wire.Object{"Set": "Str"}, "nullable": true}
 	record := wire.Object{"id": "enabled", "params": []any{param}, "body": wire.Object{"Bool": true}, "result": wire.Object{"Scalar": "Bool"}}

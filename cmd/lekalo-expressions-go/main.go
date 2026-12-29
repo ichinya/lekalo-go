@@ -148,7 +148,9 @@ func emit(out *strings.Builder, raw any) error {
 	switch op {
 	case "PlainInt", "Int":
 		n, ok := value.(json.Number)
-		if !ok {
+		// The projection decoder treats JSON -0 as floating point.
+		// Int64 alone would silently accept it as integer zero.
+		if !ok || n == "-0" {
 			return errProjection
 		}
 		i, err := n.Int64()
