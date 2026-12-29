@@ -6,6 +6,12 @@
 - Задача создания адаптера — [#1](https://github.com/ichinya/lekalo-go/issues/1).
 - Общий план отделения — [ichinya/lekalo#241](https://github.com/ichinya/lekalo/issues/241).
 
+## Учебный проект Laravel и Vue
+
+В `tests/fixtures/php-laravel/routes/ui/generated/` хранится клиент планировщика.
+Проверить сборку можно командой `go build ./...` из этого каталога. При подготовке
+интеграционного теста ядро объединяет клиент с экраном из `lekalo-typescript`.
+
 ## Распознавание проектов для `init --adopt`
 
 `crates/discovery` владеет языковыми правилами обнаружения, перенесёнными из
