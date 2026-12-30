@@ -30,7 +30,9 @@ go install ./cmd/...
 ## Распознавание проектов для `init --adopt`
 
 `lekalo-go-discovery` извлекает имя модуля из `go.mod` и до 64 участников
-из блока `use` в `go.work`. Хост отвечает за обход каталогов, чтение файлов
+из одиночных и сгруппированных директив `use` в `go.work`. При ошибке разбора
+`go.work` сервис пропускает сведения о рабочем пространстве.
+Хост отвечает за обход каталогов, чтение файлов
 и проверку путей. Сервис возвращает предложенные команды сборки и тестов
 без запуска процессов. Формат результата `init --adopt` сохраняется.
 
@@ -82,7 +84,7 @@ components:
 
 The Git source `gh/ichinya/lekalo-go` also selects `lekalo-go-check` from PATH. Install it as above before running `lekalo runtime lock`. Existing locks retain the old commit until you update them.
 
-The `source.declarations/v1` result lists syntactic declarations with path, kind and name. Rule-specific `source.matches/v1` bindings under `lekalo-go.queries/v1` map each check ID to a Tree-sitter query. Syntax errors produce incomplete evidence. Grammar from tree-sitter-go 0.25.0 (see `runtime/LICENSE.grammar`).
+The `source.declarations/v1` result lists syntactic declarations with path, kind and name. Both defined types and type aliases use the kind `type`. Rule-specific `source.matches/v1` bindings under `lekalo-go.queries/v1` map each check ID to a Tree-sitter query. Syntax errors produce incomplete evidence. Grammar from tree-sitter-go 0.25.0 (see `runtime/LICENSE.grammar`).
 
 ## Генератор выражений
 

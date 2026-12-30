@@ -19,13 +19,13 @@ func TestModuleDeclarationIsData(t *testing.T) {
 }
 
 func TestWorkspaceOrderAndLimit(t *testing.T) {
-	text := "go 1.23\nuse (\r\n ./api // comment\n ./web\n ../sibling\n)\n ./ignored\n"
+	text := "go 1.23\nuse (\r\n ./api // comment\n ./web\n ../sibling\n)\nreplace example.com/other => ./ignored\n"
 	for i, want := range [][]string{{}, {"api"}, {"api", "web"}, {"api", "web", "../sibling"}} {
 		if got := workMembers(text, i); !slices.Equal(got, want) {
 			t.Errorf("limit %d got %v", i, got)
 		}
 	}
-	if len(workMembers("// use (\n./outside", 64)) != 0 || len(workMembers("use (\n"+strings.Repeat("./a\n", 80), 64)) != 64 {
+	if len(workMembers("// use (\n./outside", 64)) != 0 || len(workMembers("use (\n"+strings.Repeat("./a\n", 80)+")\n", 64)) != 64 {
 		t.Fatal("workspace limit")
 	}
 }
@@ -69,5 +69,24 @@ func TestEnvelopeAndFileLimits(t *testing.T) {
 	req["request_id"] = "x"
 	if _, err := discover(req); err == nil {
 		t.Fatal("accepted invalid id")
+	}
+}
+
+func TestInspectParsesGoDirectives(t *testing.T) {
+	rows, err := inspect([]any{
+		wire.Object{"path": "api/go.mod", "content": "module\t\"example.com/team/api\" // public API\n"},
+		wire.Object{"path": "go.work", "content": "go 1.23\nuse ./api // primary\nuse (\n \"./web app\"\n)\nuse ./worker\n"},
+		wire.Object{"path": "bad/go.work", "content": "use (\n ./missing\n"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := rows["names"].([]wire.Object)
+	if len(names) != 1 || names[0]["name"] != "api" {
+		t.Fatal(names)
+	}
+	workspaces := rows["workspaces"].([]wire.Object)
+	if len(workspaces) != 1 || !slices.Equal(workspaces[0]["members"].([]string), []string{"api", "web app", "worker"}) {
+		t.Fatal(workspaces)
 	}
 }
