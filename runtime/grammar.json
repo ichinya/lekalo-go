@@ -14,7 +14,7 @@
       "extensions": [
         ".go"
       ],
-      "declarations": "(function_declaration name: (identifier) @function)\n(method_declaration name: (field_identifier) @method)\n(type_spec name: (type_identifier) @type)"
+      "declarations": "(function_declaration name: (identifier) @function)\n(method_declaration name: (field_identifier) @method)\n(type_spec name: (type_identifier) @type)\n(type_alias name: (type_identifier) @type)"
     }
   ]
 }

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/ichinya/lekalo-go/internal/wire"
+	"golang.org/x/mod/modfile"
 )
 
 const schema = "lekalo/discovery/v1"
@@ -67,42 +68,30 @@ func inspect(files []any) (wire.Object, error) {
 			}
 			add("modules", module)
 		case "go.work":
-			add("workspaces", wire.Object{"path": dir, "ecosystem": "go", "members": workMembers(content, 64), "confidence": "high"})
+			if members := workMembers(content, 64); members != nil {
+				add("workspaces", wire.Object{"path": dir, "ecosystem": "go", "members": members, "confidence": "high"})
+			}
 		}
 	}
 	return out, nil
 }
 
 func modulePath(text string) (string, bool) {
-	for text != "" {
-		var line string
-		line, text, _ = strings.Cut(text, "\n")
-		if value, ok := strings.CutPrefix(strings.TrimSpace(line), "module "); ok {
-			return strings.TrimSpace(value), true
-		}
-	}
-	return "", false
+	path := modfile.ModulePath([]byte(text))
+	return path, path != ""
 }
 
 func workMembers(text string, limit int) []string {
+	work, err := modfile.ParseWork("go.work", []byte(text), nil)
+	if err != nil {
+		return nil
+	}
 	members := []string{}
-	inside := false
-	for text != "" && len(members) < limit {
-		var line string
-		line, text, _ = strings.Cut(text, "\n")
-		line, _, _ = strings.Cut(line, "//")
-		line = strings.TrimSpace(line)
-		if line == "use (" {
-			inside = true
-			continue
-		}
-		if !inside || line == "" {
-			continue
-		}
-		if line == ")" {
+	for _, use := range work.Use {
+		if len(members) >= limit {
 			break
 		}
-		members = append(members, strings.TrimPrefix(line, "./"))
+		members = append(members, strings.TrimPrefix(use.Path, "./"))
 	}
 	return members
 }

@@ -126,3 +126,15 @@ func TestSharedBudgetIncludesEscapedBytes(t *testing.T) {
 		t.Fatal("incorrect fact budget")
 	}
 }
+
+func TestTypeAliasesAreDeclarations(t *testing.T) {
+	input := wire.Object{
+		"files": []any{wire.Object{"path": "types.go", "content": "package api\ntype (\n UserID int\n CustomerID = UserID\n)\n"}},
+		"rules": []any{wire.Object{"id": "p", "rules": wire.Object{"requires": []any{declarations}, "checks": []any{wire.Object{"id": "types"}}}}},
+	}
+	data, err := wire.Encode(request(t, "check", input))
+	want := `{"facts":{"p":{"types":{"declarations":[{"kind":"type","name":"UserID","path":"types.go"},{"kind":"type","name":"CustomerID","path":"types.go"}]}}},"state":"complete"}`
+	if err != nil || string(data) != want {
+		t.Fatalf("%s (%v)", data, err)
+	}
+}
